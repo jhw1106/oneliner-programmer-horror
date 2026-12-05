@@ -69,6 +69,19 @@ function main(): void {
     abort("entry.txt contains a newline byte");
   }
 
+  // A second, decoded check: the file must read back as exactly the same
+  // sentence, with the same character count the gate measured. A file that
+  // only matches as bytes but decodes differently (a stray BOM, say) would
+  // still fail the sealed scorer's UTF-8 read, so catch it here.
+  const decoded = onDisk.toString("utf8");
+  if (decoded !== horrorLine) {
+    abort("entry.txt does not decode back to the sentence");
+  }
+  const decodedChars = Array.from(decoded).length;
+  if (decodedChars !== chars) {
+    abort(`entry.txt decodes to ${decodedChars} characters, not ${chars}`);
+  }
+
   console.log(
     `entry.txt written to ${targetDir} (${chars} characters, ${bytes} bytes, verified byte-for-byte)`,
   );
